@@ -34,7 +34,10 @@ class _EducationFormPageState extends State<EducationFormPage> {
         "${date.year}";
   }
 
-  Future<void> _selectDate(BuildContext context, {required bool isStart}) async {
+  Future<void> _selectDate(
+    BuildContext context, {
+    required bool isStart,
+  }) async {
     final DateTime initialDate = isStart
         ? (_startDate ?? DateTime.now())
         : (_endDate ?? _startDate ?? DateTime.now());
@@ -63,10 +66,7 @@ class _EducationFormPageState extends State<EducationFormPage> {
       appBar: AppBar(
         title: const Text(
           'Add Education Form',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Theme.of(context).colorScheme.primary,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -120,10 +120,12 @@ class _EducationFormPageState extends State<EducationFormPage> {
                   ),
                   initialValue: _degree,
                   items: _degrees
-                      .map((degree) => DropdownMenuItem(
-                    value: degree,
-                    child: Text(degree),
-                  ))
+                      .map(
+                        (degree) => DropdownMenuItem(
+                          value: degree,
+                          child: Text(degree),
+                        ),
+                      )
                       .toList(),
                   onChanged: (String? newValue) {
                     setState(() {
@@ -243,8 +245,9 @@ class _EducationFormPageState extends State<EducationFormPage> {
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: TextFormField(
-                  keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: InputDecoration(
                     hintText: "Contoh: 3.90 (opsional)",
                     labelText: "IPK / Nilai Akhir",
@@ -289,15 +292,21 @@ class _EducationFormPageState extends State<EducationFormPage> {
                           context: context,
                           builder: (context) {
                             return AlertDialog(
-                              title: const Text('Edukasi berhasil ditambahkan!'),
+                              title: const Text(
+                                'Edukasi berhasil ditambahkan!',
+                              ),
                               content: SingleChildScrollView(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text('Institusi: ${_institution.trim()}'),
                                     Text('Jenjang: $_degree'),
-                                    Text('Bidang Studi: ${_fieldOfStudy.trim()}'),
-                                    Text('Tanggal Mulai: ${_formatDate(_startDate)}'),
+                                    Text(
+                                      'Bidang Studi: ${_fieldOfStudy.trim()}',
+                                    ),
+                                    Text(
+                                      'Tanggal Mulai: ${_formatDate(_startDate)}',
+                                    ),
                                     Text(
                                       'Tanggal Selesai: ${_endDate == null ? "Masih berlangsung" : _formatDate(_endDate)}',
                                     ),
