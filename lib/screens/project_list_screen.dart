@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/models/project.dart';
 import 'package:myportofolio_mobile/screens/project_detail_screen.dart';
+import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:provider/provider.dart';
 
@@ -29,6 +31,19 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
     await future;
   }
 
+  Future<void> _openProjectForm() async {
+    final loggedIn = await ensureLoggedIn(context);
+    if (!loggedIn || !mounted) return;
+
+    final created = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => const ProjectFormPage()),
+    );
+    if (created == true && mounted) {
+      await _reload();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -38,6 +53,11 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
         foregroundColor: Colors.white,
       ),
       drawer: const LeftDrawer(),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openProjectForm,
+        icon: const Icon(Icons.add),
+        label: const Text('Tambah Proyek'),
+      ),
       body: FutureBuilder<List<Project>>(
         future: _projectsFuture,
         builder: (context, snapshot) {

@@ -61,48 +61,12 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
 
       if (!mounted) return;
 
-      showDialog(
-        context: context,
-        builder: (context) {
-          return AlertDialog(
-            title: const Text('Proyek berhasil ditambahkan!'),
-            content: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Judul: ${created.title}'),
-                  const SizedBox(height: 4),
-                  Text('Deskripsi: ${created.description}'),
-                  const SizedBox(height: 4),
-                  Text('Tech Stack: ${created.techStack}'),
-                  const SizedBox(height: 4),
-                  Text('URL: ${created.projectUrl}'),
-                  if (created.projectImageUrl.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text('Image URL: ${created.projectImageUrl}'),
-                  ],
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                child: const Text('OK'),
-                onPressed: () {
-                  Navigator.pop(context);
-                  _formKey.currentState!.reset();
-                  setState(() {
-                    _title = "";
-                    _description = "";
-                    _techStack = "";
-                    _projectUrl = "";
-                    _projectImageUrl = "";
-                  });
-                },
-              ),
-            ],
-          );
-        },
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Proyek "${created.title}" berhasil ditambahkan.'),
+        ),
       );
+      Navigator.pop(context, true);
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.statusCode == 401) {

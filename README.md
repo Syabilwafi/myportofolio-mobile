@@ -1,70 +1,116 @@
 # Personal Portfolio App
 
-A personal portfolio mobile application built with **Flutter** to showcase my profile, projects, and experiences, and achievements in one place.
+[![CI](https://github.com/Syabilwafi/myportofolio-mobile/actions/workflows/main.yaml/badge.svg)](https://github.com/Syabilwafi/myportofolio-mobile/actions/workflows/main.yaml)
 
-## Getting Started
+A Flutter mobile application for displaying and creating portfolio projects.
+The app integrates with a Django REST Framework (DRF) backend through a public
+project list endpoint and an authenticated project creation endpoint.
+
+- Mobile repository: <https://github.com/Syabilwafi/myportofolio-mobile>
+- API base URL: supplied at build/run time through `API_BASE_URL`.
+
+> The deployed backend URL is intentionally not hard-coded. Set `API_BASE_URL`
+> to the deployed Django API supplied for this project so the app can be
+> verified end-to-end. Its API must expose `/api/v1/projects/`,
+> `/api/v1/auth/token/`, and `/api/v1/auth/logout/`.
+
+## Setup
 
 ### Prerequisites
 
-Make sure you have installed:
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (the project uses
+  Dart `^3.13.7`)
+- An Android emulator/device, or a browser/desktop target
+- A running or deployed Django REST Framework backend
 
-- [Flutter SDK](https://docs.flutter.dev/get-started/install)
-- [Dart SDK](https://dart.dev/get-dart)
-- Android Studio or Visual Studio Code
-- An Android emulator or physical device
-
-### Installation
-
-1. Clone this repository:
+### Install and generate code
 
 ```bash
-git clone https://github.com/yourusername/personal-portfolio-app.git
-```
-
-2. Navigate to the project directory:
-
-```bash
-cd personal-portfolio-app
-```
-
-3. Install dependencies:
-
-```bash
+git clone https://github.com/Syabilwafi/myportofolio-mobile.git
+cd myportofolio-mobile
 flutter pub get
+dart run build_runner build --delete-conflicting-outputs
 ```
 
-4. Run the application:
+Generated `*.g.dart` serializer files are ignored by Git and excluded from
+static analysis. Re-run the code-generation command after changing a model
+annotated with `@JsonSerializable`.
+
+### Run the app
+
+For an Android emulator with a Django server running locally on port 8000:
 
 ```bash
-flutter run
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 ```
+
+For a deployed backend, replace the value with its HTTPS base URL:
+
+```bash
+flutter run --dart-define=API_BASE_URL=https://your-deployed-api.example
+```
+
+Do not append `/api/v1` to `API_BASE_URL`; the application constructs the API
+paths itself. The default is `http://10.0.2.2:8000` for Android emulator
+usage.
+
+## Backend integration
+
+`Project` in `lib/models/project.dart` maps the DRF serializer using
+`@JsonSerializable(fieldRename: FieldRename.snake)`. The server-generated `id`
+is read from responses but omitted from create requests using
+`@JsonKey(includeToJson: false)`.
+
+| Action | Endpoint | Authentication |
+| --- | --- | --- |
+| Fetch projects | `GET /api/v1/projects/` | Public |
+| Create project | `POST /api/v1/projects/` | `Authorization: Token <key>` |
+| Log in | `POST /api/v1/auth/token/` | Credentials in request body |
+| Log out | `POST /api/v1/auth/logout/` | `Authorization: Token <key>` |
+
+The Projects screen initializes its request in `initState`, uses
+`FutureBuilder`, supports pull-to-refresh, and presents loading, retryable
+error, and empty states. Selecting a project opens its detail screen. Creating
+a project requires authentication; successful submission returns to the list,
+which is refreshed automatically.
+
+## CI/CD
+
+GitHub Actions is defined in `.github/workflows/main.yaml`. It uses
+`very_good_workflows` to analyze and test the project, runs JSON code
+generation, builds a release APK, and uploads it as the downloadable
+`app-release-apk` artifact. A repository Actions variable named `API_BASE_URL`
+may be configured to build the APK against a deployed backend; when omitted,
+the normal default is used.
 
 ## Tugas Individual
 
 ### Tugas 7
 
 1. Widget tree adalah struktur hierarki berbentuk pohon yang merepresentasikan seluruh UI dalam aplikasi Flutter. Hubungan antara induk dan anak menentukan bagaimana widget ditampilkan, disusun, dan berinteraksi dengan widget lainnya.
-
-2. MaterialApp untuk konfigurasi aplikasi, Scaffold dan AppBar untuk struktur halaman, Text dan TextStyle untuk menampilkan serta mengatur teks, Column dan Row untuk mengatur tata letak, Center untuk memposisikan konten, Padding dan SizedBox untuk mengatur jarak, GridView.count untuk menampilkan menu berbentuk grid, Card dan Container untuk membentuk tampilan kartu, Material untuk memberikan warna dan desain, InkWell untuk interaksi sentuhan, Icon untuk menampilkan ikon, serta SnackBar untuk menampilkan pesan sementara. Selain itu, terdapat dua custom widget, yaitu InfoCard untuk menampilkan informasi pengguna serta ItemCard untuk menampilkan menu utama aplikasi.
-
-3. MaterialApp berfungsi sebagai dasar utama aplikasi Flutter yang mengatur konfigurasi seperti tema, judul, navigasi, dan halaman utama. Widget ini biasanya diletakkan paling atas sebagai root widget karena menjadi induk dari widget-widget lainnya.
-
-4. StatelessWidget adalah widget yang tampilannya tidak mengalami perubahan berdasarkan state internal, sehingga cocok digunakan untuk komponen yang sifatnya tetap. Sementara itu, StatefulWidget digunakan untuk widget yang memiliki state dan dapat berubah ketika terjadi interaksi atau perubahan data. Kita sebaiknya menggunakan StatelessWidget jika tampilan tidak membutuhkan perubahan state, sedangkan StatefulWidget digunakan jika tampilan perlu diperbarui, misalnya ketika pengguna menekan tombol, mengisi form, atau mengubah suatu nilai.
-
-5. BuildContext adalah objek yang menunjukkan posisi suatu widget di dalam widget tree. BuildContext penting karena memungkinkan widget mengakses informasi atau konfigurasi dari widget lain yang berada di atasnya, seperti tema, ukuran layar, dan navigasi. Di dalam metode build, BuildContext digunakan untuk mengakses informasi tersebut dan membantu Flutter menentukan bagaimana widget harus ditampilkan.
-
-6. Hot reload adalah fitur Flutter yang memungkinkan perubahan kode langsung diterapkan tanpa harus menjalankan ulang aplikasi dari awal, sehingga state aplikasi tetap dipertahankan. Sementara itu, hot restart menjalankan ulang aplikasi dari awal dan menghapus state yang sedang berjalan, tetapi tidak membangun ulang seluruh proses aplikasi. Adapun full restart menghentikan dan menjalankan kembali aplikasi beserta proses build-nya. Hot reload biasanya cukup untuk perubahan tampilan atau logika sederhana.
+2. MaterialApp mengatur aplikasi, Scaffold dan AppBar membentuk halaman, sedangkan Text, Column, Row, Card, Container, GridView, Icon, dan SnackBar membangun UI serta interaksinya. `InfoCard` dan `ItemCard` adalah custom widget pada aplikasi ini.
+3. MaterialApp merupakan root aplikasi yang mengatur tema, judul, navigasi, dan halaman awal.
+4. StatelessWidget cocok untuk UI tanpa state internal, sedangkan StatefulWidget digunakan saat UI perlu berubah, misalnya setelah input formulir atau respons jaringan.
+5. BuildContext menunjukkan posisi widget pada widget tree dan memberi akses terhadap tema, Navigator, ukuran layar, serta provider di atasnya.
+6. Hot reload mempertahankan state saat menerapkan perubahan; hot restart memulai ulang state aplikasi; full restart membangun dan menjalankan proses aplikasi kembali.
 
 ### Tugas 8
 
-1. Navigator.push() menambahkan route atau halaman baru ke bagian paling atas tumpukan (stack) navigasi tanpa menghapus halaman sebelumnya, sehingga pengguna masih dapat kembali ke halaman sebelumnya menggunakan tombol kembali bawaan perangkat atau Navigator.pop(). Pada aplikasi ini, Navigator.push() digunakan pada kartu aksi di halaman utama (ItemCard) saat membuka halaman formulir agar pengguna dapat langsung kembali ke halaman menu. Sementara itu, Navigator.pushReplacement() menggantikan route yang sedang aktif di puncak stack dengan route baru sehingga halaman sebelumnya dihapus dari tumpukan dan tidak dapat dikembali dengan tombol back. Method ini digunakan pada drawer menu (LeftDrawer) agar perpindahan antarhalaman tidak menumpuk stack navigasi secara terus-menerus.
+1. `Navigator.push()` menambahkan halaman ke stack sehingga pengguna dapat kembali, sedangkan `Navigator.pushReplacement()` mengganti halaman aktif dan mencegah stack navigasi menumpuk.
+2. Scaffold menyediakan kerangka halaman, AppBar menyediakan judul dan navigasi, dan LeftDrawer menyediakan navigasi konsisten. `Form`, `GlobalKey<FormState>`, dan `SingleChildScrollView` mengelola input serta membuat formulir tetap dapat digunakan pada layar kecil.
+3. Validator pada setiap input menolak data kosong dan format yang tidak valid. `FormState.validate()` dijalankan sebelum data dikirim.
+4. AI digunakan untuk referensi struktur formulir, validasi, dan draf dokumentasi. Hasilnya ditinjau dan disesuaikan dengan kebutuhan proyek.
 
-2. Pada halaman formulir, Scaffold digunakan sebagai kerangka dasar halaman yang menyatukan bagian atas, konten utama, dan menu samping, sedangkan AppBar menampilkan judul halaman dengan tema yang selaras dengan halaman utama sekaligus menyediakan akses untuk membuka drawer atau kembali. LeftDrawer digunakan sebagai menu navigasi samping yang konsisten di setiap halaman untuk berpindah antara Home, Add Project, dan Add Education. Di bagian body, Form bersama GlobalKey<FormState> berfungsi mengelola status serta validasi seluruh input di dalamnya, sementara SingleChildScrollView membungkus Column agar seluruh kolom input dan tombol Simpan tetap dapat digulir dan dijangkau pada layar berukuran sempit maupun saat papan ketik muncul.
+### Tugas 9
 
-3. Pada aplikasi ini, validasi input diterapkan menggunakan properti validator pada setiap TextFormField dan FormField untuk menolak isian wajib yang kosong atau hanya berisi spasi, memeriksa batas panjang karakter, memastikan format dan rentang nilai IPK valid, serta memastikan tanggal selesai tidak mendahului tanggal mulai. Ketika tombol Simpan ditekan, FormState.validate() dijalankan untuk memeriksa seluruh kolom; jika ada input yang tidak memenuhi aturan, pesan kesalahan akan langsung muncul di bawah kolom terkait. Apabila seluruh input lolos validasi, fungsi showDialog() akan menampilkan AlertDialog berisi ringkasan seluruh isian formulir, dan tombol OK di dalamnya akan menutup dialog serta mereset kembali kondisi formulir.
-
-4. Dalam pengerjaan tugas ini, AI digunakan sebagai alat bantu untuk memberikan referensi struktur kode halaman formulir baru (EducationFormPage) beserta penggunaan FormField dengan showDatePicker(), meninjau kesesuaian logika validasi input, serta membantu menyusun draf jawaban reflektif pada README.md. Seluruh kode yang digunakan telah disesuaikan dengan kebutuhan proyek, diuji secara mandiri menggunakan flutter analyze, dan dijalankan untuk memastikan seluruh fitur berjalan dengan baik.
+1. JSON serialization mengubah data JSON dari API menjadi object Dart dan sebaliknya. `json_serializable` menghasilkan kode yang konsisten, mengurangi parsing manual, dan menjaga penamaan `snake_case` API tetap terpisah dari penamaan Dart. `includeToJson: false` penting untuk ID yang ditetapkan server agar tidak terkirim ketika membuat entri baru.
+2. `FutureBuilder` merender state berdasarkan satu Future—loading, error, atau data—sedangkan Future harus disimpan dan diinisialisasi pada `initState` supaya request tidak dibuat lagi setiap kali `build()` dijalankan. RefreshIndicator mengganti Future tersebut saat pengguna menarik daftar untuk memuat ulang.
+3. Token autentikasi disimpan di `AuthState` dan disisipkan sebagai header `Authorization: Token <key>` untuk request yang memerlukan login. `ensureLoggedIn(context)` mencegah akses formulir sebelum login. Ketika API mengembalikan 401, sesi dibersihkan dan pengguna diminta login kembali.
+4. CI menjalankan pemeriksaan secara konsisten pada push dan pull request, sedangkan artefak APK memungkinkan hasil build yang sama diunduh tanpa membangun ulang secara lokal. Variabel GitHub Actions digunakan agar URL API deployment tidak perlu ditulis sebagai rahasia atau nilai tetap dalam source code.
 
 ## AI Disclosure
 
-Dalam pengerjaan Tugas 8, Gemini digunakan sebagai asisten pemrograman untuk membantu melengkapi potongan kode yang masih memiliki error, menyusun halaman formulir baru, melakukan, serta menyusun draf jawaban reflektif pada `README.md`. Seluruh kode yang dihasilkan telah ditinjau, disesuaikan dengan kebutuhan aplikasi serta dijalankan untuk memastikan fungsionalitasnya berjalan dengan baik.
+AI digunakan sebagai asisten pemrograman untuk meninjau integrasi REST API,
+model `json_serializable`, penanganan autentikasi, workflow CI, dan draf
+dokumentasi. Semua perubahan ditinjau, disesuaikan dengan struktur proyek, dan
+divalidasi melalui code generation, static analysis, serta test Flutter.
